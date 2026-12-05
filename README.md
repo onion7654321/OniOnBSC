@@ -1,6 +1,6 @@
 # OniOnBSC
 
-A small Windows VST3 to check the tempo and key of a loop. Drop a file on it or play audio through it in your DAW. Everything runs locally.
+OniOnBSC or OniOnBpmSCale is a small Windows VST3 to check the tempo and key of a loop. Drop a file on it or play audio through it in your DAW. Everything runs locally.
 
 Modern is the default detector. Classic is handy when you want a second opinion. Sustained sounds can be tricky, and the tempo can come back at half or double what you expect.
 
