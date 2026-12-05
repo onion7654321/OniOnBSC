@@ -65,5 +65,5 @@ if __name__ == "__main__":
     cli.add_argument("--node", type=Path, required=True, help="Extracted Node.js Windows x64 directory")
     cli.add_argument("--onnxruntime", type=Path, required=True, help="Extracted ONNX Runtime x64 directory")
     cli.add_argument("--essentia", type=Path, required=True, help="Extracted Essentia.js npm package directory")
-    cli.add_argument("--output", type=Path, default=ROOT / "dist/OniOnBSC_2.4.1_Windows_x64.zip")
+    cli.add_argument("--output", type=Path, default=ROOT / "dist/OniOnBSC_0.1_Windows_x64.zip")
     package(cli.parse_args())
