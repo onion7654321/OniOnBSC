@@ -1,0 +1,9 @@
+Essentia.js 0.1.3, Music Technology Group, Universitat Pompeu Fabra
+Distributed here as a separate command-line analysis worker under AGPL-3.0.
+The upstream JavaScript and WebAssembly bundles in this directory are unmodified.
+
+Corresponding upstream source and build scripts:
+https://github.com/MTG/essentia.js/tree/f46c91c08bdf263d5f3d575ab8fb0f9b81695acf
+https://github.com/MTG/essentia.js/archive/refs/tags/v0.1.3.tar.gz
+The upstream Dockerfile and build-libs.sh describe the Essentia C++ library
+and other build dependencies. The local worker is provided as key-worker.cjs.

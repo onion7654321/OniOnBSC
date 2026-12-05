@@ -1,0 +1,13 @@
+/bin/
+/build/
+/dist/
+/deps/
+/third_party/DPF/build/
+__pycache__/
+*.pyc
+*.o
+*.a
+*.dll
+*.exe
+*.zip
+.DS_Store
