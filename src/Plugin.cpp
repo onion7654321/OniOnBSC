@@ -13,7 +13,7 @@ class OniOnBSC final : public Plugin, public onion::Inspector {
     const char* getDescription() const override { return "Local tempo and key analyzer"; }
     const char* getMaker() const override { return "Mi Audio"; }
     const char* getLicense() const override { return "MIT"; }
-    uint32_t getVersion() const override { return d_version(2, 4, 1); }
+    uint32_t getVersion() const override { return d_version(0, 1, 0); }
     void initParameter(uint32_t, Parameter&) override {}
     void initAudioPort(bool input, uint32_t index, AudioPort& port) override {
         Plugin::initAudioPort(input, index, port);
