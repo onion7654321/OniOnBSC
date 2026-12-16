@@ -55,7 +55,11 @@ class ModelRuntime {
         if (!dladdr(&moduleAnchor, &self))
             return {};
         directory = std::filesystem::path(self.dli_fname).parent_path();
+        #ifdef __APPLE__
+        const auto lib = dlopen((directory / "libonnxruntime.dylib").c_str(), RTLD_NOW | RTLD_LOCAL);
+#else
         const auto lib = dlopen("libonnxruntime.so.1.21", RTLD_NOW | RTLD_LOCAL | RTLD_NODELETE);
+#endif
         auto symbol = lib ? dlsym(lib, "OrtGetApiBase") : nullptr;
 #endif
         return {reinterpret_cast<Library::GetBase>(symbol), directory.parent_path() / "Resources"};
