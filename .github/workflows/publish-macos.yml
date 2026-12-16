@@ -1,0 +1,46 @@
+name: Publish macOS 0.1
+on:
+  push:
+    paths: [.github/workflows/publish-macos.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          repository: onion7654321/OniOnBSC
+          run-id: 49748482457
+          pattern: OniOnBSC-macOS-*
+          merge-multiple: true
+          path: packages
+      - name: Check and upload macOS packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: onion7654321/OniOnBSC
+        shell: bash
+        run: |
+          set -euo pipefail
+          for arch in x64 arm64; do
+            file="packages/OniOnBSC_0.1_macOS_$arch.zip"
+            test -s "$file"
+            unzip -tq "$file"
+            unzip -Z1 "$file" | grep -q 'OniOnBSC.vst/Contents/MacOS/OniOnBSC'
+            unzip -Z1 "$file" | grep -q 'OniOnBSC.vst3/Contents/MacOS/OniOnBSC'
+          done
+          gh release upload 0.1 packages/*.zip
+          gh release view 0.1 --json body --jq .body > notes.md
+          cat >> notes.md <<'NOTES'
+
+          ### macOS
+          Download the arm64 ZIP for Apple Silicon or the x64 ZIP for Intel.
+          Each package includes VST and VST3. Copy the bundles to ~/Library/Audio/Plug-Ins/VST and ~/Library/Audio/Plug-Ins/VST3 respectively, then rescan in your DAW.
+
+          These macOS packages were built from commit a39ee5e303de432a289f6169ec5a0ce64d1419f1. The source archive for this release tag predates the macOS changes.
+          Both architectures passed compilation and packaging on GitHub Actions. DAW operation on a physical Mac has not been verified. Bundles are ad-hoc signed and have not been notarized by Apple. AAX is not included.
+          NOTES
+          gh release edit 0.1 --notes-file notes.md
