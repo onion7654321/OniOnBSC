@@ -1,0 +1,54 @@
+name: macOS
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - runner: macos-14
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: make -C src -j3 vst2 vst3
+      - name: Download runtime dependencies
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          mkdir deps
+          cd deps
+          curl -fL --retry 3 "https://github.com/microsoft/onnxruntime/releases/download/v1.21.0/onnxruntime-osx-$ARCH-1.21.0.tgz" | tar xz
+          curl -fL --retry 3 "https://nodejs.org/dist/v22.14.0/node-v22.14.0-darwin-$ARCH.tar.gz" | tar xz
+          npm pack essentia.js@0.1.3
+          tar xzf essentia.js-0.1.3.tgz
+      - name: Package
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          for bundle in bin/OniOnBSC.vst bin/OniOnBSC.vst3; do
+            resources="$bundle/Contents/Resources"
+            mkdir -p "$resources/essentia" "$resources/legal"
+            cp -L deps/onnxruntime-*/lib/libonnxruntime*.dylib "$bundle/Contents/MacOS/"
+            cp assets/*.onnx "$resources/"
+            cp assets/essentia/* "$resources/essentia/"
+            cp deps/node-*/bin/node "$resources/essentia/"
+            cp deps/node-*/LICENSE "$resources/legal/Node-LICENSE.txt"
+            cp deps/package/dist/essentia.js-core.umd.js deps/package/dist/essentia-wasm.umd.js "$resources/essentia/"
+            cp LICENSE.txt THIRD_PARTY.md Lexend-OFL.txt assets/*LICENSE* assets/beat-license.txt "$resources/legal/"
+            cp -R third_party "$resources/legal/"
+            cp deps/onnxruntime-*/LICENSE "$resources/legal/ONNX-LICENSE.txt"
+            cp deps/onnxruntime-*/ThirdPartyNotices.txt "$resources/legal/ONNX-Notices.txt"
+            codesign --force --deep --sign - "$bundle"
+          done
+          ditto -c -k --sequesterRsrc bin "OniOnBSC_0.1_macOS_$ARCH.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OniOnBSC-macOS-${{ matrix.arch }}
+          path: OniOnBSC_0.1_macOS_*.zip
