@@ -29,10 +29,10 @@ jobs:
             file="packages/OniOnBSC_0.1_macOS_$arch.zip"
             test -s "$file"
             unzip -tq "$file"
-            unzip -Z1 "$file" | grep -q 'OniOnBSC.vst/Contents/MacOS/OniOnBSC'
-            unzip -Z1 "$file" | grep -q 'OniOnBSC.vst3/Contents/MacOS/OniOnBSC'
+            unzip -Z1 "$file" | grep 'OniOnBSC.vst/Contents/MacOS/OniOnBSC' > /dev/null
+            unzip -Z1 "$file" | grep 'OniOnBSC.vst3/Contents/MacOS/OniOnBSC' > /dev/null
           done
-          gh release upload 0.1 packages/*.zip
+          gh release upload 0.1 packages/*.zip --clobber
           gh release view 0.1 --json body --jq .body > notes.md
           cat >> notes.md <<'NOTES'
 
