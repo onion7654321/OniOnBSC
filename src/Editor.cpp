@@ -464,9 +464,8 @@ class Editor final : public UI {
         case Setting::Bpm: next.roundBpm = !next.roundBpm; break;
         case Setting::Tooltips: next.tooltips = !next.tooltips; break;
         case Setting::Theme:
-            themeMenu = true;
-            repaint();
-            return;
+            next.theme = glass() ? Theme::Flat : Theme::Glass;
+            break;
         }
         writeOptions(next);
     }
